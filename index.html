@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Encuesta Mini Labs — TUMO Uruguay</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --primary:      #FF4F1F;
+      --primary-dark: #D93A0E;
+      --dark:         #1A1A2E;
+      --bg:           #F3F2FF;
+      --white:        #FFFFFF;
+      --star:         #FFC107;
+      --border:       #E5E4F0;
+      --muted:        #9E9BAD;
+      --error-bg:     #FEF0EF;
+      --error-text:   #C0392B;
+      --radius-card:  18px;
+      --radius-input: 12px;
+      --shadow:       0 2px 16px rgba(26, 26, 46, 0.09);
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: var(--bg);
+      color: var(--dark);
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ───────────────────────────────────── */
+    .header {
+      background: var(--dark);
+      color: #fff;
+      padding: 32px 20px 28px;
+      text-align: center;
+    }
+    .header .badge {
+      display: inline-block;
+      background: var(--primary);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 5px 14px;
+      border-radius: 20px;
+      margin-bottom: 16px;
+    }
+    .header h1 {
+      font-size: 28px;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 10px;
+    }
+    .header p {
+      font-size: 14px;
+      color: rgba(255,255,255,0.65);
+    }
+
+    /* ── LAYOUT ───────────────────────────────────── */
+    .container {
+      max-width: 580px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+
+    /* ── CARD ─────────────────────────────────────── */
+    .card {
+      background: var(--white);
+      border-radius: var(--radius-card);
+      padding: 24px 20px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+    .q-num {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+    .q-title {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.4;
+      margin-bottom: 20px;
+    }
+
+    /* ── Q1: CHECKBOXES ───────────────────────────── */
+    .checkbox-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .cb-label {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      border: 2px solid var(--border);
+      border-radius: var(--radius-input);
+      cursor: pointer;
+      transition: border-color .18s, background .18s;
+      user-select: none;
+    }
+    .cb-label:hover  { border-color: var(--primary); background: #FFF6F4; }
+    .cb-label.checked { border-color: var(--primary); background: #FFF6F4; }
+    .cb-label input[type="checkbox"] {
+      width: 20px; height: 20px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .cb-label span { font-size: 15px; font-weight: 600; }
+
+    /* ── Q2: SELECT ───────────────────────────────── */
+    .select-wrap { position: relative; }
+    .select-wrap::after {
+      content: '▾';
+      position: absolute;
+      right: 16px; top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+      font-size: 14px;
+    }
+    select.field {
+      width: 100%;
+      appearance: none;
+      padding: 14px 44px 14px 16px;
+      border: 2px solid var(--border);
+      border-radius: var(--radius-input);
+      font-family: 'Poppins', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--dark);
+      background: #fff;
+      cursor: pointer;
+      transition: border-color .18s;
+    }
+    select.field:focus   { outline: none; border-color: var(--primary); }
+    select.field:disabled { color: var(--muted); background: #F7F7F7; cursor: default; }
+    .hint { font-size: 12px; color: var(--muted); margin-top: 8px; }
+
+    /* ── Q3: RATING BLOCKS ────────────────────────── */
+    #q3-section { display: none; }
+
+    .rating-block {
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-input);
+      padding: 18px;
+      margin-bottom: 12px;
+    }
+    .rating-block:last-child { margin-bottom: 0; }
+
+    .lab-name {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .stars { display: flex; gap: 4px; margin-bottom: 12px; }
+    .star-btn {
+      background: none;
+      border: none;
+      font-size: 34px;
+      cursor: pointer;
+      color: #D8D7E8;
+      line-height: 1;
+      /* touch target mínimo 44px */
+      min-width: 44px; min-height: 44px;
+      display: flex; align-items: center; justify-content: center;
+      transition: color .12s, transform .12s;
+    }
+    .star-btn.active   { color: var(--star); }
+    .star-btn:hover    { transform: scale(1.2); }
+
+    input.field,
+    textarea.field {
+      width: 100%;
+      padding: 14px 16px;
+      border: 2px solid var(--border);
+      border-radius: var(--radius-input);
+      font-family: 'Poppins', sans-serif;
+      font-size: 15px;
+      color: var(--dark);
+      background: #fff;
+      transition: border-color .18s;
+    }
+    input.field:focus,
+    textarea.field:focus       { outline: none; border-color: var(--primary); }
+    input.field::placeholder,
+    textarea.field::placeholder { color: #C0BFCD; }
+    textarea.field { font-size: 14px; resize: vertical; }
+
+    /* ── Q4: EMOJI SCALE ──────────────────────────── */
+    .emoji-scale { display: flex; gap: 8px; }
+    .emoji-btn {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      padding: 12px 4px;
+      border: 2px solid var(--border);
+      border-radius: var(--radius-input);
+      background: none;
+      cursor: pointer;
+      font-size: 26px;
+      line-height: 1;
+      transition: border-color .18s, background .18s, transform .15s;
+    }
+    .emoji-btn .elabel {
+      font-family: 'Poppins', sans-serif;
+      font-size: 9px;
+      font-weight: 700;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.3;
+    }
+    .emoji-btn:hover           { border-color: var(--primary); transform: scale(1.06); }
+    .emoji-btn.selected        { border-color: var(--primary); background: #FFF6F4; }
+    .emoji-btn.selected .elabel { color: var(--primary); }
+
+    /* ── ERROR ────────────────────────────────────── */
+    .error-msg {
+      display: none;
+      background: var(--error-bg);
+      color: var(--error-text);
+      border: 1px solid #F5C6C2;
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+    .error-msg.show { display: block; }
+
+    /* ── SUBMIT ───────────────────────────────────── */
+    .submit-btn {
+      width: 100%;
+      padding: 18px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background .18s, transform .1s;
+    }
+    .submit-btn:hover:not(:disabled)  { background: var(--primary-dark); }
+    .submit-btn:active:not(:disabled) { transform: scale(0.98); }
+    .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* ── THANK YOU ────────────────────────────────── */
+    #thank-you {
+      display: none;
+      text-align: center;
+      padding: 60px 20px;
+    }
+    .ty-emoji  { font-size: 80px; display: block; margin-bottom: 24px; }
+    #thank-you h2 { font-size: 28px; font-weight: 800; margin-bottom: 12px; }
+    #thank-you p  { font-size: 16px; color: var(--muted); line-height: 1.7; }
+
+    /* ── RESPONSIVE ───────────────────────────────── */
+    @media (max-width: 380px) {
+      .header h1  { font-size: 23px; }
+      .emoji-btn  { font-size: 22px; }
+      .star-btn   { font-size: 28px; min-width: 38px; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="header">
+  <div class="badge">TUMO Uruguay</div>
+  <h1>¿Cómo estuvo<br>el Mini Lab? 🎨</h1>
+  <p>Contanos tu experiencia, ¡son solo 2 minutitos!</p>
+</header>
+
+<main class="container">
+
+  <form id="survey-form" novalidate>
+
+    <!-- ══ EMAIL ══════════════════════════════════ -->
+    <div class="card">
+      <h2 class="q-title" style="margin-bottom:14px">¿Cuál es tu email de TUMO?</h2>
+      <input
+        type="email"
+        id="email"
+        class="field"
+        placeholder="tunombre@tumo.uy"
+        autocomplete="email"
+        inputmode="email"
+      />
+      <p class="hint">Solo para poder identificar tu respuesta.</p>
+    </div>
+
+    <!-- ══ PREGUNTA 1 ══════════════════════════════ -->
+    <div class="card">
+      <div class="q-num">Pregunta 1 de 4</div>
+      <h2 class="q-title">¿En qué Mini Labs participaste?</h2>
+      <div class="checkbox-list" id="labs-list"></div>
+    </div>
+
+    <!-- ══ PREGUNTA 2 ══════════════════════════════ -->
+    <div class="card">
+      <div class="q-num">Pregunta 2 de 4</div>
+      <h2 class="q-title">Si participaste en más de 1 Mini-Lab, ¿cuál te gustó más?</h2>
+      <div class="select-wrap">
+        <select class="field" id="favorito" disabled>
+          <option value="N/A">N/A</option>
+        </select>
+      </div>
+      <p class="hint">Primero marcá los Mini Labs de arriba para poder elegir.</p>
+    </div>
+
+    <!-- ══ PREGUNTA 3 ══════════════════════════════ -->
+    <div class="card" id="q3-section">
+      <div class="q-num">Pregunta 3 de 4</div>
+      <h2 class="q-title">¿Qué te pareció la experiencia?</h2>
+      <div id="ratings-container"></div>
+    </div>
+
+    <!-- ══ PREGUNTA 4 ══════════════════════════════ -->
+    <div class="card">
+      <div class="q-num">Pregunta 4 de 4</div>
+      <h2 class="q-title">¿Te gustaría tener más sesiones de Mini-Labs en el futuro?</h2>
+      <div class="emoji-scale" id="emoji-scale">
+        <button type="button" class="emoji-btn" data-val="1"><span>😴</span><span class="elabel">Para<br>nada</span></button>
+        <button type="button" class="emoji-btn" data-val="2"><span>😐</span><span class="elabel">Mmm...</span></button>
+        <button type="button" class="emoji-btn" data-val="3"><span>🙂</span><span class="elabel">Estaría<br>ok</span></button>
+        <button type="button" class="emoji-btn" data-val="4"><span>😄</span><span class="elabel">¡Sí!</span></button>
+        <button type="button" class="emoji-btn" data-val="5"><span>🤩</span><span class="elabel">¡Con<br>todo!</span></button>
+      </div>
+    </div>
+
+    <!-- ══ ERROR + ENVÍO ═══════════════════════════ -->
+    <div class="error-msg" id="error-msg"></div>
+    <button type="submit" class="submit-btn" id="submit-btn">Enviar respuesta 🚀</button>
+
+  </form>
+
+  <!-- ══ PANTALLA DE GRACIAS ═════════════════════ -->
+  <div id="thank-you">
+    <span class="ty-emoji">🎉</span>
+    <h2>¡Gracias por tu feedback!</h2>
+    <p>Tu opinión nos ayuda a hacer los Mini Labs<br>cada vez mejores. ¡Nos vemos en la próxima!</p>
+  </div>
+
+</main>
+
+<script>
+// ============================================================
+//  CONFIGURACIÓN — editá este bloque y nada más
+// ============================================================
+const MINI_LABS = [
+  "Soldadura con estaño - Robótica",
+  "Claymation - Animación",
+  "Impresión 3D - Modelado 3D",
+  "Mirar y Filmar - Cine",
+  "Code Zero - Gen IA",
+  "Prompt Wars - Gen IA",
+  "Ensamble de Bandas - Música",
+  "Aventura de Texto - Programación",
+  "Crea tu juego de mesa - Videojuegos"
+];
+
+// Después del Paso 2 reemplazá este string con tu URL de Apps Script:
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwPL-hm3HGzaDbVpk7wRD4EYAD8nH_S8iDfq3uOv3z6WDyysM0fdn-cQKFejb4nyhBz/exec";
+// ============================================================
+
+
+// ── ESTADO ──────────────────────────────────────────────────
+const state = {
+  selectedLabs: [],
+  ratings: {},      // { "Nombre Lab": { rating: 0, comentario: "" } }
+  quiereMas: 0
+};
+
+
+// ── INICIO ──────────────────────────────────────────────────
+function init() {
+  renderCheckboxes();
+  setupEmojiScale();
+  document.getElementById('survey-form').addEventListener('submit', handleSubmit);
+}
+
+
+// ── Q1: renderizar checkboxes ────────────────────────────────
+function renderCheckboxes() {
+  const list = document.getElementById('labs-list');
+  MINI_LABS.forEach(lab => {
+    const label = document.createElement('label');
+    label.className = 'cb-label';
+    label.innerHTML = `
+      <input type="checkbox" class="lab-cb" value="${escHtml(lab)}">
+      <span>${escHtml(lab)}</span>
+    `;
+    const cb = label.querySelector('input');
+    cb.addEventListener('change', () => {
+      label.classList.toggle('checked', cb.checked);
+      syncSelectedLabs();
+    });
+    list.appendChild(label);
+  });
+}
+
+function syncSelectedLabs() {
+  state.selectedLabs = [...document.querySelectorAll('.lab-cb:checked')].map(c => c.value);
+  updateQ2();
+  updateQ3();
+  hideError();
+}
+
+
+// ── Q2: dropdown dinámico ────────────────────────────────────
+function updateQ2() {
+  const sel = document.getElementById('favorito');
+  sel.innerHTML = '';
+  if (state.selectedLabs.length <= 1) {
+    sel.appendChild(new Option('N/A', 'N/A'));
+    sel.disabled = true;
+  } else {
+    sel.disabled = false;
+    state.selectedLabs.forEach(lab => sel.appendChild(new Option(lab, lab)));
+  }
+}
+
+
+// ── Q3: bloques de rating dinámicos ─────────────────────────
+function updateQ3() {
+  const container = document.getElementById('ratings-container');
+  const section   = document.getElementById('q3-section');
+
+  // Limpiar estado de labs que ya no están marcados
+  Object.keys(state.ratings).forEach(lab => {
+    if (!state.selectedLabs.includes(lab)) delete state.ratings[lab];
+  });
+
+  container.innerHTML = '';
+
+  if (state.selectedLabs.length === 0) {
+    section.style.display = 'none';
+    return;
+  }
+
+  section.style.display = 'block';
+  state.selectedLabs.forEach(lab => {
+    if (!state.ratings[lab]) state.ratings[lab] = { rating: 0, comentario: '' };
+    container.appendChild(buildRatingBlock(lab));
+  });
+}
+
+function buildRatingBlock(lab) {
+  const block = document.createElement('div');
+  block.className = 'rating-block';
+
+  // Título del lab
+  const title = document.createElement('p');
+  title.className = 'lab-name';
+  title.textContent = lab;
+  block.appendChild(title);
+
+  // Fila de estrellas
+  const starsRow = document.createElement('div');
+  starsRow.className = 'stars';
+
+  const starBtns = [1, 2, 3, 4, 5].map(n => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'star-btn';
+    btn.dataset.val = n;
+    btn.setAttribute('aria-label', `${n} estrella${n > 1 ? 's' : ''}`);
+    btn.textContent = '★';
+    return btn;
+  });
+
+  starBtns.forEach(btn => starsRow.appendChild(btn));
+  block.appendChild(starsRow);
+
+  // Restaurar rating previo si ya había uno (por re-render)
+  if (state.ratings[lab].rating > 0) {
+    paintStars(starBtns, state.ratings[lab].rating);
+  }
+
+  // Eventos de estrellas
+  starBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.ratings[lab].rating = +btn.dataset.val;
+      paintStars(starBtns, state.ratings[lab].rating);
+    });
+    btn.addEventListener('mouseenter', () => {
+      paintStars(starBtns, +btn.dataset.val);
+    });
+    btn.addEventListener('mouseleave', () => {
+      paintStars(starBtns, state.ratings[lab].rating);
+    });
+  });
+
+  // Textarea de comentario
+  const ta = document.createElement('textarea');
+  ta.className = 'field';
+  ta.placeholder = 'Comentarios (opcional)...';
+  ta.rows = 3;
+  ta.value = state.ratings[lab].comentario;
+  ta.addEventListener('input', () => { state.ratings[lab].comentario = ta.value; });
+  block.appendChild(ta);
+
+  return block;
+}
+
+function paintStars(btns, value) {
+  btns.forEach(btn => btn.classList.toggle('active', +btn.dataset.val <= value));
+}
+
+
+// ── Q4: escala de emojis ─────────────────────────────────────
+function setupEmojiScale() {
+  const btns = document.querySelectorAll('.emoji-btn');
+  btns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.quiereMas = +btn.dataset.val;
+      btns.forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      hideError();
+    });
+  });
+}
+
+
+// ── ENVÍO ────────────────────────────────────────────────────
+async function handleSubmit(e) {
+  e.preventDefault();
+
+  const email = document.getElementById('email').value.trim();
+  if (!email) {
+    return showError('Poné tu email de TUMO para poder identificar tu respuesta.');
+  }
+
+  if (state.selectedLabs.length === 0) {
+    return showError('Tenés que marcar al menos un Mini Lab en la pregunta 1.');
+  }
+  for (const lab of state.selectedLabs) {
+    if (!state.ratings[lab] || state.ratings[lab].rating === 0) {
+      return showError(`Dale una calificación (estrellitas) a "${lab}" en la pregunta 3.`);
+    }
+  }
+  if (state.quiereMas === 0) {
+    return showError('No te olvidés de responder la última pregunta con los emojis.');
+  }
+
+  const payload = {
+    timestamp:            new Date().toLocaleString('es-UY', { timeZone: 'America/Montevideo' }),
+    email:                email,
+    minilabsParticipados: state.selectedLabs,
+    favorito:             document.getElementById('favorito').value,
+    ratings:              state.ratings,
+    quiereMasSesiones:    state.quiereMas
+  };
+
+  setLoading(true);
+
+  try {
+    const res  = await fetch(SCRIPT_URL, {
+      method:  'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body:    JSON.stringify(payload)
+    });
+    const json = await res.json();
+    if (json.result === 'success') {
+      showThankYou();
+    } else {
+      throw new Error(json.error || 'Error en el servidor.');
+    }
+  } catch (err) {
+    console.error(err);
+    showError('Ups, algo falló al enviar. Revisá tu conexión y volvé a intentarlo.');
+    setLoading(false);
+  }
+}
+
+function setLoading(on) {
+  const btn = document.getElementById('submit-btn');
+  btn.disabled    = on;
+  btn.textContent = on ? 'Enviando... ⏳' : 'Enviar respuesta 🚀';
+}
+
+function showError(msg) {
+  const el = document.getElementById('error-msg');
+  el.textContent = msg;
+  el.classList.add('show');
+  el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function hideError() {
+  document.getElementById('error-msg').classList.remove('show');
+}
+
+function showThankYou() {
+  document.getElementById('survey-form').style.display = 'none';
+  document.getElementById('thank-you').style.display   = 'block';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function escHtml(str) {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+init();
+</script>
+
+</body>
+</html>
